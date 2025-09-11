@@ -5,6 +5,6 @@ DB migration 9 -> 17 ???
 
 ### Alembic
 ```bash
-poetry run invenio alembic upgrade
-poetry run invenio rero es index update-mapping
+uv run invenio alembic upgrade
+# TODO: uv run invenio rero es index update-mapping
 ```
