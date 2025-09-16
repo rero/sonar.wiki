@@ -39,3 +39,6 @@ DB migration 9 -> 17 ???
 uv run invenio alembic upgrade
 # TODO: uv run invenio rero es index update-mapping
 ```
+
+### ConfigMap
+- replace `INVENIO_SQLALCHEMY_POOL_RECYCLE` by `PGOPTIONS: '-c statement_timeout=90s -c idle_in_transaction_session_timeout=180s'`
