@@ -41,4 +41,5 @@ uv run invenio alembic upgrade
 ```
 
 ### ConfigMap
-- replace `INVENIO_SQLALCHEMY_POOL_RECYCLE` by `PGOPTIONS: '-c statement_timeout=90s -c idle_in_transaction_session_timeout=180s'`
+- replace `INVENIO_SQLALCHEMY_POOL_RECYCLE` by `INVENIO_SQLALCHEMY_ENGINE_OPTIONS: '{ "pool_recycle": 360 }'`
+- set the config in the sqlalchemy container/server by setting `PGOPTIONS` to `-c statement_timeout=30s -c idle_in_transaction_session_timeout=60s`
