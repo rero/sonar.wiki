@@ -5,7 +5,7 @@
 ```bash
 uv run invenio rero es snapshot repository create backup /invenio/storage/prod/es-backup
 
-uv run invenio rero es snapshot list backup |grep daily
+uv run invenio rero es snapshot list backup
 uv run invenio rero es snapshot restore backup XXXXXX
 ```
 
