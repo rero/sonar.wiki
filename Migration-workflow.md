@@ -83,7 +83,7 @@ print(f"Duration: {end - start}")
 ```bash
 index_name=`uv run invenio rero es index info -i documents |grep -v percolator`
 echo $index_name
-uv run invenio rero es index move documents $index_name documents-document-v0.0.1-20250923 -v
+uv run invenio rero es index move documents $index_name documents-document-v1.0.0-20250923 -v
 uv run invenio index delete $index_name --yes-i-know
 ```
 
@@ -120,7 +120,7 @@ print(f"Updated {n} records")
 ```bash
 index_name=`uv run invenio rero es index info -i deposits`
 echo $index_name
-uv run invenio rero es index move deposits $index_name deposits-deposit-v1.0.0--20250923 -v
+uv run invenio rero es index move deposits $index_name deposits-deposit-v1.0.0-20250923 -v
 uv run invenio index delete $index_name --yes-i-know
 ```
 
