@@ -25,7 +25,7 @@ exit
 
 #### import sonar dev
 su - postgres
-psql -f /invenio/storage/backup/dump/sonar_prod_20250923.sql
+psql -U sonar -f /invenio/storage/backup/dump/sonar_prod_20250923.sql
 exit
 exit
 ```
