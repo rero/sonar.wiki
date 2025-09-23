@@ -12,7 +12,8 @@ uv run invenio rero es snapshot restore backup XXXXXX
 ### Files [root@nagma.rero.ch]
 ```bash
 rm -rf /invenio/storage/dev/files/*
-rsync -avr --delete /data/sonar/prod/files/ /data/sonar/dev/files/  --exclude=lost+found/
+cp -rv /invenio/storage/prod/files/* /invenio/storage/dev/files/
+# rsync -avr --delete /data/sonar/prod/files/ /data/sonar/dev/files/  --exclude=lost+found/
 chown -R debian9:debian9 /data/sonar/dev/files/*
 ```
 
