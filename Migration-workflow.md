@@ -22,7 +22,8 @@ chown -R debian9:debian9 /data/sonar/dev/files/*
 ```bash
 ssh root@kerosen
 su - postgres
-pg_dumpall > /database/dump/sonar_prod_20250923.sql
+pg_dump sonar > /database/dump/sonar_prod_20250923.sql
+# pg_dumpall > /database/dump/sonar_prod_20250923.sql
 exit
 
 #### import sonar dev
