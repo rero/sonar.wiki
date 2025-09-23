@@ -117,6 +117,12 @@ print(f"Updated {n} records")
 ```
 
 
+```bash
+index_name=`uv run invenio rero es index info -i deposits`
+echo $index_name
+uv run invenio rero es index move deposits $index_name deposits-deposit-v1.0.0--20250923 -v
+uv run invenio index delete $index_name --yes-i-know
+```
 
 ### ConfigMap
 - replace `INVENIO_SQLALCHEMY_POOL_RECYCLE` by `INVENIO_SQLALCHEMY_ENGINE_OPTIONS: '{ "pool_recycle": 360 }'`
