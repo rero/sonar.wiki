@@ -3,29 +3,29 @@
 # Restore test
 ### Index:
 ```bash
-poetry run invenio rero es snapshot list backup |grep daily
-poetry run invenio rero es snapshot restore backup XXXXXX
+uv run invenio rero es snapshot repository create backup /invenio/storage/prod/es-backup
+
+uv run invenio rero es snapshot list backup |grep daily
+uv run invenio rero es snapshot restore backup XXXXXX
 ```
 
-### Files [ubuntu@10.247.0.100](mailto:ubuntu@10.247.0.100)
+### Files [root@nagma.rero.ch]
 ```bash
-# rsync -avr --delete /network/nfs/files_prod/ /network/nfs/files/  --exclude=lost+found/
-# chown -R ubuntu:ubuntu /network/nfs/files/*
+rsync -avr --delete /data/sonar/prod/files/ /data/sonar/dev/files/  --exclude=lost+found/
+chown -R debian9:debian9 /data/sonar/dev/files/*
 ```
 
 ### DB kerosen
 #### export kerosen
 ```bash
 ssh root@kerosen
-su - postgress
-pg_dumpall > /database/backup/export/sonar.sql
-exit
-rsync -a /database/backup/export/sonar.sql root@malsen:/database/pgsql/
+su - postgres
+pg_dumpall > /database/dump/sonar_prod_20250923.sql
 exit
 
-ssh root@malsen
+#### import sonar dev
 su - postgres
-psql -f /database/pgsql/sonar.sql
+psql -f /database/dump/sonar_prod_20250923.sql
 exit
 exit
 ```
