@@ -38,8 +38,76 @@ DB migration 9 -> 17 ???
 
 ### Alembic
 ```bash
+uv run invenio alembic stamp 428b919be0ea
 uv run invenio alembic upgrade
 # TODO: uv run invenio rero es index update-mapping
+```
+### Update mapping
+
+```python
+from invenio_search import current_search_client
+current_search_client.indices.create('records-record-v1.0.0')
+```
+```bash
+uv run invenio rero es index update-mapping
+```
+### Documents
+
+Remove _oai in documents.
+```python
+# estimation for 300'000 records: 5h
+from invenio_db import db
+from invenio_pidstore.models import PersistentIdentifier
+from sonar.modules.documents.api import DocumentRecord
+import datetime
+start = datetime.datetime.now()
+n = 0
+for pid in PersistentIdentifier.query.filter_by(
+            pid_type='doc').all():
+    try:
+        record = DocumentRecord.get_record(pid.object_uuid)
+        n += 1
+        if record.get('_oai'):
+            del record['_oai']
+            record.commit()
+            db.session.commit()
+            record.reindex()
+    except Exception as e:
+        # raise(e)
+        print(f"Failed to update record {pid.pid_value}")
+
+print(f"Updated {n} records")
+end = datetime.datetime.now()
+print(f"Duration: {end - start}")
+```
+
+### Deposits
+
+Remove category from deposit.
+```python
+from sonar.modules.deposits.api import DepositRecord
+n = 0
+for pid in PersistentIdentifier.query.filter_by(
+            pid_type='depo').all():
+    try:
+        record = DepositRecord.get_record(pid.object_uuid) 
+        n += 1
+        changed = False
+        for f in record.get('_files', []):
+            if 'category' in f:
+                del f['category']
+                changed = True
+            if 'embargo' in f:
+                del f['embargo']
+                changed = True
+        if changed:
+            record.commit()
+            db.session.commit()
+            record.reindex()
+    except:
+        print(f"Failed to update record {pid.pid_value}")
+
+print(f"Updated {n} records")
 ```
 
 ### ConfigMap
