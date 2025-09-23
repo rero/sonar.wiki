@@ -22,14 +22,11 @@ chown -R debian9:debian9 /data/sonar/dev/files/*
 ```bash
 ssh root@kerosen
 su - postgres
-pg_dump sonar > /database/dump/sonar_prod_20250923.sql
-# pg_dumpall > /database/dump/sonar_prod_20250923.sql
+pg_dump -Fc sonar > /database/dump/sonar_prod_20250923.sql
 exit
 
 #### import sonar dev
-su - postgres
-psql -U sonar -f /invenio/storage/backup/dump/sonar_prod_20250923.sql
-exit
+pg_restore  --username=sonar --jobs=4  --dbname=sonar --clean /invenio/storage/backup/dump/sonar_prod_20250923.sql
 exit
 ```
 
