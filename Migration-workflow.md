@@ -78,7 +78,8 @@ for pid in PersistentIdentifier.query.filter_by(
         record = DocumentRecord.get_record(pid.object_uuid)
         n += 1
         if record.get('_oai'):
-            del record['_oai']
+            record['_oai'].pop('updated', None)
+            record['_oai'].pop('sets', None)
             record.commit()
             db.session.commit()
             record.reindex()
