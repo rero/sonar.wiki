@@ -81,7 +81,8 @@ def pop_oai(_ids):
         try:
             record = DocumentRecord.get_record(uuid)
             if record.get('_oai'):
-                record.pop('_oai', None)
+                record['_oai'].pop('updated', None)
+                record['_oai'].pop('sets', None)
                 record.commit()
                 db.session.commit()
                 record.reindex()
