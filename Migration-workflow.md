@@ -66,30 +66,39 @@ uv run invenio rero es index update-mapping
 Remove _oai in documents.
 ```python
 # estimation for 300'000 records: 5h
-from invenio_db import db
 from invenio_pidstore.models import PersistentIdentifier
-from sonar.modules.documents.api import DocumentRecord
-import datetime
-start = datetime.datetime.now()
-n = 0
-for pid in PersistentIdentifier.query.filter_by(
-            pid_type='doc').all():
-    try:
-        record = DocumentRecord.get_record(pid.object_uuid)
-        n += 1
-        if record.get('_oai'):
-            record['_oai'].pop('updated', None)
-            record['_oai'].pop('sets', None)
-            record.commit()
-            db.session.commit()
-            record.reindex()
-    except Exception as e:
-        # raise(e)
-        print(f"Failed to update record {pid.pid_value}")
+from rero_invenio_base.modules.tasks import run_on_worker
+from rero_invenio_base.modules.utils import chunk
 
-print(f"Updated {n} records")
-end = datetime.datetime.now()
-print(f"Duration: {end - start}")
+
+code = '''
+def pop_oai(_ids):
+    from sonar.modules.documents.api import DocumentRecord
+    from invenio_db import db
+    success = 0
+    failed = 0
+    for uuid in _ids:
+        try:
+            record = DocumentRecord.get_record(uuid)
+            if record.get('_oai'):
+                record.pop('_oai', None)
+                record.commit()
+                db.session.commit()
+                record.reindex()
+                success += 1
+        except Exception as err:
+            print(f"Exception {uuid}: {err}")
+            failed += 1
+    return {"success": success, "failed": failed}
+'''
+
+
+parallel = 7
+ids = [pid.object_uuid for pid in PersistentIdentifier.query.filter_by(pid_type='doc').all()]
+for count, c in enumerate(chunk([str(val) for val in ids], len(ids) // parallel), 1):
+    res = run_on_worker.delay(code, 'pop_oai', c)
+    print('documents', count, len(c), res)
+
 ```
 ```bash
 index_name=`uv run invenio rero es index info -i documents |grep -v percolator`
