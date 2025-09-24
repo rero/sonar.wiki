@@ -2,11 +2,18 @@
 
 # Restore test
 ### Index:
+#### sonar
+```bash
+poetry run invenio rero es snapshot create backup -n migration-20250924 -w
+```
+
+#### sonar dev
 ```bash
 uv run invenio rero es snapshot repository create backup /invenio/storage/prod/es-backup
 
+# clean indices
 uv run invenio rero es snapshot list backup
-uv run invenio rero es snapshot restore backup XXXXXX
+uv run invenio rero es snapshot restore backup migration-20250924
 ```
 
 ### Files [root@nagma.rero.ch]
@@ -22,11 +29,11 @@ chown -R debian9:debian9 /data/sonar/dev/files/*
 ```bash
 ssh root@kerosen
 su - postgres
-pg_dump -Fc sonar > /database/dump/sonar_prod_20250923.sql
+pg_dump -Fc sonar > /database/dump/sonar_prod_20250924.sql
 exit
 
 #### import sonar dev
-pg_restore  --username=sonar --jobs=4  --dbname=sonar --clean /invenio/storage/backup/dump/sonar_prod_20250923.sql
+pg_restore  --username=sonar --jobs=4  --dbname=sonar --clean /invenio/storage/backup/dump/sonar_prod_20250924.sql
 exit
 ```
 
