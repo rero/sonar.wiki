@@ -13,7 +13,7 @@ uv run invenio rero es snapshot repository create backup /invenio/storage/prod/e
 
 # clean indices
 uv run invenio rero es snapshot list backup
-uv run invenio rero es snapshot restore backup migration-20250924
+uv run invenio rero es snapshot restore backup migration-20250924 --wait
 ```
 
 ### Files [root@nagma.rero.ch]
