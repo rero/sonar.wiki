@@ -95,7 +95,7 @@ def pop_oai(_ids):
 
 
 parallel = 7
-ids = [pid.object_uuid for pid in PersistentIdentifier.query.filter_by(pid_type='doc').all()]
+ids = [pid.object_uuid for pid in PersistentIdentifier.query.filter_by(pid_type='doc').filter_by(status='R').all()]
 for count, c in enumerate(chunk([str(val) for val in ids], len(ids) // parallel), 1):
     res = run_on_worker.delay(code, 'pop_oai', c)
     print('documents', count, len(c), res)
