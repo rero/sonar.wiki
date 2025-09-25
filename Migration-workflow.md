@@ -153,6 +153,14 @@ uv run invenio rero es index move organisations $index_name organisations-organi
 uv run invenio index delete $index_name --yes-i-know
 ```
 
+### Collections
+
+```bash
+index_name=`uv run invenio rero es index info -i collections | grep -v percolator`
+echo $index_name
+uv run invenio rero es index move collections $index_name collections-collection-v1.0.0-20250923 -v
+uv run invenio index delete $index_name --yes-i-know
+```
 ### ConfigMap
 - replace `INVENIO_SQLALCHEMY_POOL_RECYCLE` by `INVENIO_SQLALCHEMY_ENGINE_OPTIONS: '{ "pool_recycle": 360 }'`
 - set the config in the sqlalchemy container/server by setting `PGOPTIONS` to `-c statement_timeout=30s -c idle_in_transaction_session_timeout=60s`
