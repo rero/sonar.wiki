@@ -114,7 +114,7 @@ Remove category from deposit.
 from sonar.modules.deposits.api import DepositRecord
 n = 0
 for pid in PersistentIdentifier.query.filter_by(
-            pid_type='depo').all():
+            pid_type='depo').filter_by(status='R').all():
     try:
         record = DepositRecord.get_record(pid.object_uuid) 
         n += 1
