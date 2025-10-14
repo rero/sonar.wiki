@@ -29,11 +29,11 @@ rsync -avr --delete --progress /invenio/storage/files_prod/* /invenio/storage/fi
 ```bash
 ssh root@kerosen
 su - postgres
-pg_dump -Fc sonar > /database/dump/sonar_prod_20251014.sql
+pg_dump --clean sonar > /database/dump/sonar_prod_20251014.sql
 exit
 
 #### import sonar dev
-pg_restore  --username=sonar --jobs=4  --dbname=sonar --clean /invenio/storage/backup/dump/sonar_prod_20251014.sql
+psql -U sonar sonar < /invenio/storage/backup/dump/sonar_prod_20251014.sql
 exit
 ```
 
