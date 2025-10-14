@@ -16,12 +16,12 @@ uv run invenio rero es snapshot list backup
 uv run invenio rero es snapshot restore backup migration-20250924 --wait
 ```
 
-### Files [root@nagma.rero.ch]
+### Files [sonar-setup-shell]
 ```bash
-rm -rf /invenio/storage/dev/files/*
-cp -rv /invenio/storage/prod/files/* /invenio/storage/dev/files/
-# rsync -avr --delete /data/sonar/prod/files/ /data/sonar/dev/files/  --exclude=lost+found/
-chown -R debian9:debian9 /data/sonar/dev/files/*
+apt update
+apt install rsync
+
+rsync -avr --delete --progress /invenio/storage/files_prod/* /invenio/storage/files/new_files/  --exclude=lost+found --exclude=sonar_prod
 ```
 
 ### DB kerosen
