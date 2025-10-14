@@ -147,7 +147,7 @@ uv run invenio index delete $index_name --yes-i-know
 ### Organisations
 
 ```bash
-index_name=`uv run invenio rero es index info -i organisations`
+index_name=`uv run invenio rero es index info -i organisations | grep -v percolator`
 echo $index_name
 uv run invenio rero es index move organisations $index_name organisations-organisation-v1.0.0-20250923 -v
 uv run invenio index delete $index_name --yes-i-know
