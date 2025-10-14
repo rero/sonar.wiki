@@ -138,7 +138,7 @@ print(f"Updated {n} records")
 
 
 ```bash
-index_name=`uv run invenio rero es index info -i deposits`
+index_name=`uv run invenio rero es index info -i deposits | grep -v percolator`
 echo $index_name
 uv run invenio rero es index move deposits $index_name deposits-deposit-v1.0.0-20250923 -v
 uv run invenio index delete $index_name --yes-i-know
