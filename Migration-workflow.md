@@ -50,7 +50,6 @@ DB migration 9 -> 17 ???
 ```bash
 uv run invenio alembic stamp 428b919be0ea
 uv run invenio alembic upgrade
-# TODO: uv run invenio rero es index update-mapping
 ```
 ### Update mapping
 
