@@ -163,3 +163,4 @@ uv run invenio index delete $index_name --yes-i-know
 ### ConfigMap
 - replace `INVENIO_SQLALCHEMY_POOL_RECYCLE` by `INVENIO_SQLALCHEMY_ENGINE_OPTIONS: '{ "pool_recycle": 360 }'`
 - set the config in the sqlalchemy container/server by setting `PGOPTIONS` to `-c statement_timeout=30s -c idle_in_transaction_session_timeout=60s`
+- add `IDP_CERTIFICATES_DIR: /invenio/storage/prod/data/idp_certificates`
