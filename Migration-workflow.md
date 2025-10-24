@@ -166,3 +166,10 @@ uv run invenio index delete $index_name --yes-i-know
 - add `IDP_CERTIFICATES_DIR: /invenio/storage/prod/data/idp_certificates`
 - add `SONAR_FILES_PATH: /invenio/storage/files`
 - add `PYTHONWARNINGS: ignore`
+
+### Post migration
+
+- fix res in update mapping
+- fix number of replicas for event stats and stats
+- add move files to rero-invenio-base
+- make a minor version with the APP_ENV fix
