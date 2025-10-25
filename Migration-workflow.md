@@ -173,3 +173,4 @@ uv run invenio index delete $index_name --yes-i-know
 - fix number of replicas for event stats and stats
 - add move files to rero-invenio-base
 - make a minor version with the APP_ENV fix
+- fix monitoring db_connection_counts "error": "Textual SQL expression '\\n            select\\n     ...' should be explicitly declared as text('\\n            select\\n     ...')"
