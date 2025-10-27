@@ -169,7 +169,7 @@ uv run invenio index delete $index_name --yes-i-know
 
 ### Post migration
 
-- fix res in update mapping
+- fix res in update mapping -> [fix(es): error handling in update_mapping #24](https://github.com/rero/rero-invenio-base/pull/24)
 - fix number of replicas for event stats and stats
 - add move files to rero-invenio-base
 - make a minor version with the APP_ENV fix -> [fix: flask env does not exists anymore #1062](https://github.com/rero/sonar/pull/1062)
