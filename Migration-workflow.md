@@ -172,5 +172,5 @@ uv run invenio index delete $index_name --yes-i-know
 - fix res in update mapping
 - fix number of replicas for event stats and stats
 - add move files to rero-invenio-base
-- make a minor version with the APP_ENV fix
+- make a minor version with the APP_ENV fix -> [fix: flask env does not exists anymore #1062](https://github.com/rero/sonar/pull/1062)
 - fix monitoring db_connection_counts "error": "Textual SQL expression '\\n            select\\n     ...' should be explicitly declared as text('\\n            select\\n     ...')" -> [fix(monitoring): database counts #1063](https://github.com/rero/sonar/pull/1063)
