@@ -41,10 +41,13 @@ exit
 ```bash
 poetry run /invenio/storage/scripts/correct_sonar.py utils correct-wrong-pids -t doc -v -c
 ```
+## # v1.12.0 --> v1.13.0
+
+### Front Page
+
+- copy the hepvs description
 
 ## # v1.11.0 --> v1.12.0
-
-DB migration 9 -> 17 ???
 
 ### Alembic
 ```bash
