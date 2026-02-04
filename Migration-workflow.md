@@ -41,13 +41,17 @@ exit
 ```bash
 poetry run /invenio/storage/scripts/correct_sonar.py utils correct-wrong-pids -t doc -v -c
 ```
-## # v1.12.0 --> v1.13.0
+## v1.12.3 --> v1.12.4
 
 ### Front Page
 
 - copy the hepvs description
 
-## # v1.11.0 --> v1.12.0
+## docker
+
+- Change grobid version to `grobid/grobid:0.8.2-crf`
+
+## v1.11.0 --> v1.12.0
 
 ### Alembic
 ```bash
