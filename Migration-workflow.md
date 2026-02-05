@@ -43,13 +43,15 @@ poetry run /invenio/storage/scripts/correct_sonar.py utils correct-wrong-pids -t
 ```
 ## v1.12.3 --> v1.12.4
 
-### Front Page
-
-- copy the hepvs description
-
-## docker
+### docker
 
 - Change grobid version to `grobid/grobid:0.8.2-crf`
+
+### projects data
+
+- for all projects where organisation is not "hepvs", delete `validation` field
+- for all hepvs projects where there is a field `validation.logs`:
+    - for each log entry where `user` contains a "name" and "pid", change it to `user.$ref` with the user as a $ref
 
 ## v1.11.0 --> v1.12.0
 
