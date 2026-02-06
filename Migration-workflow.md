@@ -51,6 +51,85 @@ poetry run /invenio/storage/scripts/correct_sonar.py utils correct-wrong-pids -t
 
 - for all projects where organisation is not "hepvs", delete `validation` field
 
+```python
+"""Remove validation field from projects not belonging to hepvs.
+
+Usage (from flask shell):
+    from scripts.remove_validation_non_hepvs import run
+    run(dry_run=True)   # simulation
+    run()               # exécution réelle
+"""
+
+from elasticsearch_dsl import Q, Search
+from invenio_db import db
+from invenio_pidstore.models import PersistentIdentifier
+from invenio_search import current_search
+
+from sonar.resources.projects.api import Record
+
+
+def run(dry_run=False):
+    """Remove the validation field from all projects not belonging to hepvs."""
+    client = current_search.client
+
+    # Search for projects that:
+    # - do NOT belong to organisation "hepvs"
+    # - have a validation field
+    search = Search(using=client, index="projects").query(
+        Q(
+            "bool",
+            must=[
+                Q("exists", field="metadata.validation"),
+            ],
+            must_not=[
+                Q("term", metadata__organisation__pid="hepvs"),
+            ],
+        )
+    )
+
+    total = search.count()
+    print(f"Found {total} project(s) to update.")
+
+    if total == 0:
+        print("Nothing to do.")
+        return
+
+    updated = 0
+    errors = 0
+
+    for hit in search.scan():
+        project_pid = hit.meta.id
+        try:
+            pid_obj = PersistentIdentifier.get("proj", project_pid)
+            record = Record.get_record(pid_obj.object_uuid)
+        except Exception as exc:
+            print(f"  ERROR loading project {project_pid}: {exc}")
+            errors += 1
+            continue
+
+        org_info = hit.to_dict().get("metadata", {}).get("organisation", {})
+        org_pid = org_info.get("pid", "unknown")
+
+        if "validation" not in record.get("metadata", {}):
+            print(f"  Skipping {project_pid} (org={org_pid}): no validation field in DB.")
+            continue
+
+        print(f"  Removing validation from project {project_pid} (org={org_pid})")
+
+        if not dry_run:
+            del record["metadata"]["validation"]
+            record.commit()
+            db.session.commit()
+            record.reindex()
+
+        updated += 1
+
+    if dry_run:
+        print(f"\n[DRY RUN] Would have updated {updated} project(s). {errors} error(s).")
+    else:
+        print(f"\nDone. Updated {updated} project(s). {errors} error(s).")
+```
+
 ## v1.11.0 --> v1.12.0
 
 ### Alembic
