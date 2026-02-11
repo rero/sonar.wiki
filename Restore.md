@@ -36,5 +36,5 @@ exit
 
 ### Correct problems
 ```bash
-poetry run /invenio/storage/scripts/correct_sonar.py utils correct-wrong-pids -t doc -v -c
+uv run /invenio/storage/scripts/correct_sonar.py utils correct-wrong-pids -t doc -v -c
 ```
