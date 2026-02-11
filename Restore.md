@@ -1,7 +1,7 @@
 ### Index:
 #### sonar
 ```bash
-poetry run invenio rero es snapshot create backup -n migration-20250924 -w
+uv run invenio rero es snapshot create backup -n migration-20250924 -w
 ```
 
 #### sonar dev
