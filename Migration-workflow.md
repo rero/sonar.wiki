@@ -1,5 +1,3 @@
-# Migration workflow steps
-
 ## v1.12.3 --> v1.12.4
 
 ### docker
