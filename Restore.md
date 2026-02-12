@@ -15,9 +15,7 @@ uv run invenio rero es snapshot restore backup migration-20250924 --wait
 
 ### Files [sonar-setup-shell]
 ```bash
-apt update
-apt install rsync
-
+# run in sonar-setup-shell
 rsync -avr --delete --progress /invenio/storage/files_prod/* /invenio/storage/files/new_files/  --exclude=lost+found --exclude=sonar_prod
 ```
 
