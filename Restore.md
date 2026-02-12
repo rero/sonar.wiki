@@ -26,8 +26,11 @@ ssh root@kerosen
 su - postgres
 pg_dump --clean sonar > /database/dump/sonar_prod_20251014.sql
 exit
+```
 
 #### import sonar dev
+```
+# run in sonar-db
 psql -U sonar sonar < /invenio/storage/backup/dump/sonar_prod_20251014.sql
 exit
 ```
