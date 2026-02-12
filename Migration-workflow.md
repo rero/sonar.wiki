@@ -23,11 +23,12 @@ from invenio_pidstore.models import PersistentIdentifier
 from invenio_search import current_search
 
 from sonar.resources.projects.api import Record
-
+from sonar.proxies import sonar
 
 def run(dry_run=False):
     """Remove the validation field from all projects not belonging to hepvs."""
     client = current_search.client
+    service = sonar.service("projects")
 
     # Search for projects that:
     # - do NOT belong to organisation "hepvs"
@@ -55,12 +56,11 @@ def run(dry_run=False):
     errors = 0
 
     for hit in search.scan():
-        project_pid = hit.meta.id
+        project_id = hit.meta.id
         try:
-            pid_obj = PersistentIdentifier.get("proj", project_pid)
-            record = Record.get_record(pid_obj.object_uuid)
+            record = Record.get_record(project_id)
         except Exception as exc:
-            print(f"  ERROR loading project {project_pid}: {exc}")
+            print(f"  ERROR loading project {project_id}: {exc}")
             errors += 1
             continue
 
@@ -68,16 +68,16 @@ def run(dry_run=False):
         org_pid = org_info.get("pid", "unknown")
 
         if "validation" not in record.get("metadata", {}):
-            print(f"  Skipping {project_pid} (org={org_pid}): no validation field in DB.")
+            print(f"  Skipping {project_id} (org={org_pid}): no validation field in DB.")
             continue
 
-        print(f"  Removing validation from project {project_pid} (org={org_pid})")
+        print(f"  Removing validation from project {project_id} (org={org_pid})")
 
         if not dry_run:
             del record["metadata"]["validation"]
             record.commit()
             db.session.commit()
-            record.reindex()
+            service.indexer.index(record)
 
         updated += 1
 
