@@ -13,6 +13,11 @@ uv run invenio rero es snapshot list backup
 uv run invenio rero es snapshot restore backup migration-20250924 --wait
 ```
 
+```python
+from invenio_search import current_search
+[t for t in current_search.put_templates()]
+```
+
 ### Files [sonar-setup-shell]
 ```bash
 # run in sonar-setup-shell
