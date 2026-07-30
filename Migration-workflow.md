@@ -1,3 +1,9 @@
+## -> v1.13.0
+
+### config
+
+- Adapt production config for stat-events, see https://github.com/rero/sonar/pull/1143/changes#diff-aba7f218eb624983abdca0f8e4d3f9589bda4160e7710cb71cc5b7ea42276cdc
+
 ## v1.12.3 --> v1.12.4
 
 ### docker
