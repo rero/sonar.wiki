@@ -4,7 +4,7 @@
 
 - Adapt production config for stat-events, see https://github.com/rero/sonar/pull/1143/changes#diff-aba7f218eb624983abdca0f8e4d3f9589bda4160e7710cb71cc5b7ea42276cdc
 - Add `DEPOSITS_DISABLE_NEW_PROJECT_ORGANISATIONS = ["hepvs"]` (https://github.com/rero/sonar/pull/1134/)
-- Add `ACCOUNTS_REST_RESET_PASSWORD_ENDPOINT = "/lost-password/{token}/"` and remove `ACCOUNTS_REGISTER_BLUEPRINT = True` (should be False by default) (https://github.com/rero/sonar/pull/1151/)
+- Remove `ACCOUNTS_REGISTER_BLUEPRINT = True` (should be False by default) (https://github.com/rero/sonar/pull/1151/)
 
 ## v1.12.3 --> v1.12.4
 
