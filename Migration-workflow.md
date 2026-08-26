@@ -7,6 +7,7 @@
 - Remove `ACCOUNTS_REGISTER_BLUEPRINT = True` (should be False by default) (https://github.com/rero/sonar/pull/1151/)
 - Adapt production config for exports, see https://github.com/rero/sonar/pull/1130/changes#diff-aba7f218eb624983abdca0f8e4d3f9589bda4160e7710cb71cc5b7ea42276cdcR351-R404
 - Adapt production config for aggregations and shard sizes: https://github.com/rero/sonar/pull/1164
+- Change the variable for cache : "INVENIO_CACHE_TYPE=redis" -> "INVENIO_CACHE_TYPE=RedisCache"
 
 ## v1.12.3 --> v1.12.4
 
