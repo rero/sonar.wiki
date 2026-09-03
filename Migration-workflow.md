@@ -2,6 +2,7 @@
 
 ### config
 
+- Add INVENIO_SONAR_APP_FTP_SNL_HOST_KEY=sftp.e-helvetica.nb.admin.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILyMYlnnFQtUBifqkwWy/N9nx0xyayCVqH0pWTR3Zfmg for https://github.com/rero/sonar/pull/1180
 - Adapt production config for stat-events, see https://github.com/rero/sonar/pull/1143/changes#diff-aba7f218eb624983abdca0f8e4d3f9589bda4160e7710cb71cc5b7ea42276cdc
 - Add `SONAR_APP_DEPOSITS_DISABLE_NEW_PROJECT_ORGANISATIONS = ["hepvs"]` (https://github.com/rero/sonar/pull/1134/)
 - Remove `ACCOUNTS_REGISTER_BLUEPRINT = True` (should be False by default) (https://github.com/rero/sonar/pull/1151/)
