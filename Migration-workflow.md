@@ -1,7 +1,7 @@
 ## -> v1.13.0
 
 ### config
-
+- Add SNL public key : `INVENIO_SONAR_APP_FTP_SNL_HOST_KEY=sftp.e-helvetica.nb.admin.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILyMYlnnFQtUBifqkwWy/N9nx0xyayCVqH0pWTR3Zfmg` for https://github.com/rero/sonar/pull/1180
 - Add new flask-wiki configs: 
     - `WIKI_ICON_TEMPLATE = "wiki/icons/fontawesome.html"`
     - `WIKI_TOAST_TEMPLATE = "sonar/macros/messages.html"`
