@@ -6,7 +6,6 @@
     - `WIKI_ICON_TEMPLATE = "wiki/icons/fontawesome.html"`
     - `WIKI_TOAST_TEMPLATE = "sonar/macros/messages.html"`
     - `WIKI_URL_PREFIX_DEFAULTS = {"view": SONAR_APP_DEFAULT_ORGANISATION}`
-    - `BOOTSTRAP_SERVE_LOCAL = True`
 - Adapt production config for stat-events, see https://github.com/rero/sonar/pull/1143/changes#diff-aba7f218eb624983abdca0f8e4d3f9589bda4160e7710cb71cc5b7ea42276cdc
 - Add `SONAR_APP_DEPOSITS_DISABLE_NEW_PROJECT_ORGANISATIONS = ["hepvs"]` (https://github.com/rero/sonar/pull/1134/)
 - Remove `ACCOUNTS_REGISTER_BLUEPRINT = True` (should be False by default) (https://github.com/rero/sonar/pull/1151/)
