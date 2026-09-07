@@ -2,13 +2,20 @@
 
 ### config
 
-- Add INVENIO_SONAR_APP_FTP_SNL_HOST_KEY=sftp.e-helvetica.nb.admin.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILyMYlnnFQtUBifqkwWy/N9nx0xyayCVqH0pWTR3Zfmg for https://github.com/rero/sonar/pull/1180
+- Add new flask-wiki configs: 
+    - `WIKI_ICON_TEMPLATE = "wiki/icons/fontawesome.html"`
+    - `WIKI_TOAST_TEMPLATE = "sonar/macros/messages.html"`
+    - `BOOTSTRAP_SERVE_LOCAL = True`
 - Adapt production config for stat-events, see https://github.com/rero/sonar/pull/1143/changes#diff-aba7f218eb624983abdca0f8e4d3f9589bda4160e7710cb71cc5b7ea42276cdc
 - Add `SONAR_APP_DEPOSITS_DISABLE_NEW_PROJECT_ORGANISATIONS = ["hepvs"]` (https://github.com/rero/sonar/pull/1134/)
 - Remove `ACCOUNTS_REGISTER_BLUEPRINT = True` (should be False by default) (https://github.com/rero/sonar/pull/1151/)
 - Adapt production config for exports, see https://github.com/rero/sonar/pull/1130/changes#diff-aba7f218eb624983abdca0f8e4d3f9589bda4160e7710cb71cc5b7ea42276cdcR351-R404
 - Adapt production config for aggregations and shard sizes: https://github.com/rero/sonar/pull/1164
 - Change the variable for cache : "INVENIO_CACHE_TYPE=redis" -> "INVENIO_CACHE_TYPE=RedisCache"
+
+### Wiki index
+
+Reindex the wiki search: `invenio flask_wiki init-index && invenio flask_wiki index`
 
 ## v1.12.3 --> v1.12.4
 
