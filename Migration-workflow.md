@@ -1,4 +1,4 @@
-## -> v1.13.0
+## -> v1.13.0(old)
 
 ### config
 - Add SNL public key : `INVENIO_SONAR_APP_FTP_SNL_HOST_KEY=sftp.e-helvetica.nb.admin.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILyMYlnnFQtUBifqkwWy/N9nx0xyayCVqH0pWTR3Zfmg` for https://github.com/rero/sonar/pull/1180
@@ -13,9 +13,114 @@
 - Adapt production config for aggregations and shard sizes: https://github.com/rero/sonar/pull/1164
 - Change the variable for cache : "INVENIO_CACHE_TYPE=redis" -> "INVENIO_CACHE_TYPE=RedisCache"
 
-### Wiki index
+## -> v1.13.0
 
-Reindex the wiki search: `invenio flask_wiki init-index && invenio flask_wiki index`
+### config
+- Add SNL public key : `INVENIO_SONAR_APP_FTP_SNL_HOST_KEY=sftp.e-helvetica.nb.admin.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILyMYlnnFQtUBifqkwWy/N9nx0xyayCVqH0pWTR3Zfmg` for https://github.com/rero/sonar/pull/1180
+- Add new flask-wiki configs:
+    - `WIKI_ICON_TEMPLATE = "wiki/icons/fontawesome.html"`
+    - `WIKI_TOAST_TEMPLATE = "sonar/macros/messages.html"`
+    - `WIKI_URL_PREFIX_DEFAULTS = {"view": SONAR_APP_DEFAULT_ORGANISATION}`
+- The help pages are served by flask-wiki itself and are scoped per organisation: `WIKI_URL_PREFIX` becomes `/<org_code:view>/help`, the default organisation keeping `/help`. Old links to another organisation's help are not redirected.
+- Change the variable for cache : "INVENIO_CACHE_TYPE=redis" -> "INVENIO_CACHE_TYPE=RedisCache"
+
+### database
+
+```bash
+invenio alembic upgrade
+```
+
+The pending revisions all come from the Invenio bumps (records, indexer, pidstore, oaiserver, oauth, accounts, access, files-rest); SONAR itself adds none.
+
+One of them aborts: `66db9c49c699` (invenio-records, "Alter datetime columns to utc aware") alters `records_metadata` *and* `records_metadata_version`, while SONAR disables versioning (`DB_VERSIONING = False`), so it stops on `relation "records_metadata_version" does not exist`. Apply the part that concerns us, mark the revision as applied, and resume:
+
+```python
+from invenio_db import db
+from sqlalchemy import text
+
+for column in ("created", "updated"):
+    db.session.execute(
+        text(
+            f"ALTER TABLE records_metadata ALTER COLUMN {column} "
+            f"TYPE TIMESTAMP WITH TIME ZONE USING {column} AT TIME ZONE 'UTC'"
+        )
+    )
+
+db.session.commit()
+```
+
+```bash
+invenio alembic stamp 66db9c49c699
+invenio alembic upgrade
+```
+
+The `AT TIME ZONE 'UTC'` clause keeps the stored instants unchanged whatever the session time zone — Invenio stores naive UTC datetimes.
+
+Check when done: `invenio alembic upgrade` runs without applying anything.
+
+> Should `f9843093f686` (invenio-access) fail too, with `invalid input syntax for type integer: "superuser"`, then `access_actionsroles.role_id` is already a `varchar(80)` carrying its foreign key: the recipe is redundant and `invenio alembic stamp f9843093f686` moves past it.
+
+### search indices
+
+The `documents`, `projects`, `collections`, `subdivisions` and `users` mappings changed and require a **full reindex**: the `suggestions` nested field replaces the `completion` sub-fields, and the `autocomplete` analyzer is paired with a new `search_autocomplete` one. Neither can be applied to an existing index — `invenio rero es index update-mapping` fails on the analyzer and, where it succeeds, leaves the obsolete `completion` sub-fields behind.
+
+```bash
+# One fresh index per resource, filled from the current one, then the alias is
+# switched and the old index deleted. Asks for confirmation before switching.
+invenio rero es index rebuild documents
+invenio rero es index rebuild projects
+invenio rero es index rebuild collections
+invenio rero es index rebuild subdivisions
+invenio rero es index rebuild users
+
+# Projects: second pass, from the database this time
+invenio resources reindex projects
+```
+
+Documents need that second pass too, but there is no command for it — `invenio index reindex` indexes with the default indexer, which ignores the dumper of the record class and would leave `fulltext` and `suggestions` out again:
+
+```python
+from invenio_pidstore.models import PersistentIdentifier, PIDStatus
+from sonar.modules.documents.api import DocumentRecord
+
+indexer = DocumentRecord.get_indexer_class()()
+indexer.bulk_index(
+    pid.object_uuid
+    for pid in PersistentIdentifier.query.filter_by(
+        pid_type="doc", object_type="rec", status=PIDStatus.REGISTERED
+    )
+)
+print("indexed, failed:", indexer.process_bulk_queue())
+```
+
+
+### RERODOC identifiers
+
+The `/rerodoc/<pid>` route and the minter creating the `rerod` PIDs are both gone, so those PIDs and their `pidstore_redirect` rows are dead weight. The RERODOC value itself stays in the `identifiedBy` field of the documents, nothing is lost by removing them.
+
+```python
+from invenio_db import db
+from invenio_pidstore.models import PersistentIdentifier, PIDStatus, Redirect
+
+pids = PersistentIdentifier.query.filter_by(pid_type="rerod").all()
+
+for pid in pids:
+    # A redirected PID holds the id of its `Redirect` row in `object_uuid`.
+    if pid.status == PIDStatus.REDIRECTED:
+        redirect = db.session.get(Redirect, pid.object_uuid)
+        if redirect:
+            db.session.delete(redirect)
+    db.session.delete(pid)
+
+db.session.commit()
+print(f"{len(pids)} RERODOC PIDs removed")
+```
+
+### Flask wiki
+
+- Create the `editor` role, which now opens the help edition (`Permission(RoleNeed("editor"))`): `invenio roles create editor`.
+- Reindex the wiki search: `invenio flask_wiki init-index && invenio flask_wiki index`
+
 
 ## v1.12.3 --> v1.12.4
 
