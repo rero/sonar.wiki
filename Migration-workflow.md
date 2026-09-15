@@ -47,7 +47,7 @@ The `documents`, `projects`, `collections`, `subdivisions` and `users` mappings 
 ```bash
 # One fresh index per resource, filled from the current one, then the alias is
 # switched and the old index deleted. Asks for confirmation before switching.
-invenio rero es index rebuild documents
+INVENIO_SEARCH_CLIENT_CONFIG="{'retry_on_timeout': True, 'max_retries': 5, 'timeout': 600}"  invenio rero es index rebuild documents -i 600
 invenio rero es index rebuild projects
 invenio rero es index rebuild collections
 invenio rero es index rebuild subdivisions
