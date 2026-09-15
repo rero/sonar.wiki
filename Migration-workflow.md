@@ -1,27 +1,7 @@
-## -> v1.13.0(old)
-
-### config
-- Add SNL public key : `INVENIO_SONAR_APP_FTP_SNL_HOST_KEY=sftp.e-helvetica.nb.admin.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILyMYlnnFQtUBifqkwWy/N9nx0xyayCVqH0pWTR3Zfmg` for https://github.com/rero/sonar/pull/1180
-- Add new flask-wiki configs: 
-    - `WIKI_ICON_TEMPLATE = "wiki/icons/fontawesome.html"`
-    - `WIKI_TOAST_TEMPLATE = "sonar/macros/messages.html"`
-    - `WIKI_URL_PREFIX_DEFAULTS = {"view": SONAR_APP_DEFAULT_ORGANISATION}`
-- Adapt production config for stat-events, see https://github.com/rero/sonar/pull/1143/changes#diff-aba7f218eb624983abdca0f8e4d3f9589bda4160e7710cb71cc5b7ea42276cdc
-- Add `SONAR_APP_DEPOSITS_DISABLE_NEW_PROJECT_ORGANISATIONS = ["hepvs"]` (https://github.com/rero/sonar/pull/1134/)
-- Remove `ACCOUNTS_REGISTER_BLUEPRINT = True` (should be False by default) (https://github.com/rero/sonar/pull/1151/)
-- Adapt production config for exports, see https://github.com/rero/sonar/pull/1130/changes#diff-aba7f218eb624983abdca0f8e4d3f9589bda4160e7710cb71cc5b7ea42276cdcR351-R404
-- Adapt production config for aggregations and shard sizes: https://github.com/rero/sonar/pull/1164
-- Change the variable for cache : "INVENIO_CACHE_TYPE=redis" -> "INVENIO_CACHE_TYPE=RedisCache"
-
 ## -> v1.13.0
 
 ### config
 - Add SNL public key : `INVENIO_SONAR_APP_FTP_SNL_HOST_KEY=sftp.e-helvetica.nb.admin.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILyMYlnnFQtUBifqkwWy/N9nx0xyayCVqH0pWTR3Zfmg` for https://github.com/rero/sonar/pull/1180
-- Add new flask-wiki configs:
-    - `WIKI_ICON_TEMPLATE = "wiki/icons/fontawesome.html"`
-    - `WIKI_TOAST_TEMPLATE = "sonar/macros/messages.html"`
-    - `WIKI_URL_PREFIX_DEFAULTS = {"view": SONAR_APP_DEFAULT_ORGANISATION}`
-- The help pages are served by flask-wiki itself and are scoped per organisation: `WIKI_URL_PREFIX` becomes `/<org_code:view>/help`, the default organisation keeping `/help`. Old links to another organisation's help are not redirected.
 - Change the variable for cache : "INVENIO_CACHE_TYPE=redis" -> "INVENIO_CACHE_TYPE=RedisCache"
 
 ### database
