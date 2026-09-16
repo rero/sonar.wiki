@@ -1,7 +1,7 @@
 ### Index:
 #### sonar
 ```bash
-uv run invenio rero es snapshot create backup -n migration-20250924 -w
+uv run invenio rero es slm execute daily
 ```
 
 #### sonar dev
@@ -10,7 +10,7 @@ uv run invenio rero es snapshot repository create backup /invenio/storage/prod/e
 
 # clean indices
 uv run invenio rero es snapshot list backup
-uv run invenio rero es snapshot restore backup migration-20250924 --wait
+uv run invenio rero es snapshot restore sonarprod daily* --wait
 ```
 
 ```python
