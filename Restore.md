@@ -25,6 +25,11 @@ rsync -avr --delete --progress /invenio/storage/files_prod/* /invenio/storage/fi
 ```
 
 ### DB kerosen
+#### sonar copy
+```bash
+ssh root@sacerdos
+./copy_pg.sh
+
 #### export kerosen
 ```bash
 ssh root@kerosen
