@@ -5,7 +5,8 @@ uv run invenio rero es slm execute daily
 ```
 #### new sonar
 ```bash
-uv run invenio rero es snapshot restore sonarprod daily-snap-????? --wait --delete
+# we have to delete all indicies in the new ES (Elasticvue)
+uv run invenio rero es snapshot restore sonarprod daily-snap-????? --wait
 ```
 
 ```python
