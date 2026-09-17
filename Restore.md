@@ -18,10 +18,9 @@ from invenio_search import current_search
 [t for t in current_search.put_templates()]
 ```
 
-### Files [sonar-setup-shell]
+### Files [sonar-prod]
 ```bash
-# run in sonar-setup-shell
-rsync -avr --delete --progress /invenio/storage/files_prod/* /invenio/storage/files/new_files/  --exclude=lost+found --exclude=sonar_prod
+rsync -avr --delete --progress root@premierprix.rero.ch:/srv/nfs/sonar-files/* /network/nfs/sonar_prod/invenio/files/  --exclude=lost+found
 ```
 
 ### DB kerosen
