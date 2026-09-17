@@ -4,15 +4,6 @@
 uv run invenio rero es slm execute daily
 ```
 
-#### sonar dev
-```bash
-uv run invenio rero es snapshot repository create backup /invenio/storage/prod/es-backup
-
-# clean indices
-uv run invenio rero es snapshot list backup
-uv run invenio rero es snapshot restore sonarprod daily* --wait
-```
-
 ```python
 from invenio_search import current_search
 [t for t in current_search.put_templates()]
@@ -23,25 +14,10 @@ from invenio_search import current_search
 rsync -avr --delete --progress root@premierprix.rero.ch:/srv/nfs/sonar-files/* /network/nfs/sonar_prod/invenio/files/  --exclude=lost+found
 ```
 
-### DB kerosen
-#### sonar copy
+### DB
 ```bash
 ssh root@sacerdos
-./copy_pg.sh
-
-#### export kerosen
-```bash
-ssh root@kerosen
-su - postgres
-pg_dump --clean sonar > /database/dump/sonar_prod_20251014.sql
-exit
-```
-
-#### import sonar dev
-```
-# run in sonar-db
-psql -U sonar sonar < /invenio/storage/backup/dump/sonar_prod_20251014.sql
-exit
+DROP_EXISTING=true ./copy_pg.sh
 ```
 
 ### Correct problems
