@@ -75,7 +75,7 @@ n = 1
 while n > 0:
     n, failed = indexer.process_bulk_queue(bulk_index_max_items=5000)
     total += n
-    print(f'processed: {total}, current: {n}, failed: {}', 'total: %s' total, n, failed)
+    print(f'processed: {total}, current: {n}, failed: {failed}')
 ```
 
 
