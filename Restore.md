@@ -1,7 +1,11 @@
 ### Index:
-#### sonar
+#### old sonar
 ```bash
 uv run invenio rero es slm execute daily
+```
+#### new sonar
+```bash
+uv run invenio rero es snapshot restore sonarprod daily-snap-????? --wait --delete
 ```
 
 ```python
