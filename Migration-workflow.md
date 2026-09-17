@@ -72,6 +72,7 @@ indexer.bulk_index(
 )
 # consume all the queue, worker process only each 5 minutes
 n = 1
+total=0
 while n > 0:
     n, failed = indexer.process_bulk_queue(bulk_index_max_items=5000)
     total += n
