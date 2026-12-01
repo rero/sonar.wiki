@@ -1,9 +1,4 @@
-### Index:
-#### old sonar
-```bash
-uv run invenio rero es slm execute daily
-```
-#### new sonar
+### Index [sonar-copy]:
 ```bash
 # we have to delete all indicies in the new ES (Elasticvue)
 uv run invenio rero es snapshot restore sonarprod daily-snap-????? --wait
@@ -14,12 +9,15 @@ from invenio_search import current_search
 [t for t in current_search.put_templates()]
 ```
 
-### Files [sonar-prod]
+### Files [sonar-copy]
 ```bash
-rsync -avr --delete --progress root@premierprix.rero.ch:/srv/nfs/sonar-files/* /network/nfs/sonar_prod/invenio/files/  --exclude=lost+found
-```
+time \
+rsync -av --delete --whole-file --info=progress2 /network/nfs/sonar_prod/invenio/files/ /network/nfs/sonar_copy/invenio/files/; \
+rm /network/nfs/sonar_copy/invenio/files/sonar_prod; \
+touch /network/nfs/sonar_copy/invenio/files/sonar_copy
+````
 
-### DB
+### DB [10.246.5.12]
 ```bash
 ssh root@10.246.5.12
 /rero/scripts/backup/refresh_db_from_sacerdos_with_dump_to_data_dir.sh
@@ -27,5 +25,5 @@ ssh root@10.246.5.12
 
 ### Correct problems
 ```bash
-uv run /invenio/storage/scripts/correct_sonar.py utils correct-wrong-pids -t doc -v -c
+uv run /invenio/nfs/sonar_common/scripts/correc.py utils correct-wrong-pids -t doc -v -c
 ```
