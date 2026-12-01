@@ -21,8 +21,8 @@ rsync -avr --delete --progress root@premierprix.rero.ch:/srv/nfs/sonar-files/* /
 
 ### DB
 ```bash
-ssh root@sacerdos
-DROP_EXISTING=true ./copy_pg.sh
+ssh root@10.246.5.12
+/rero/scripts/backup/refresh_db_from_sacerdos_with_dump_to_data_dir.sh
 ```
 
 ### Correct problems
