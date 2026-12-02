@@ -1,3 +1,160 @@
+## Next
+### Reindex from remote
+
+Create a script like this:
+```python
+"""Copy the sonar indices of an old Elasticsearch 7 cluster into OpenSearch 3.
+
+The target indices are created beforehand (invenio utils es-init), the old
+hosts are listed in reindex.remote.allowlist of the new cluster. Run with the
+worker and the scheduler stopped, e.g.:
+docker compose run --rm -T shell uv run python - < reindex_sonar.py
+
+With record aliases or statistics indices as arguments, only these indices are
+emptied (recreated) and copied again, without the percolators, e.g.:
+docker compose run --rm -T shell uv run python - deposits-deposit-v1.0.0 stats-bookmarks < reindex_sonar.py
+"""
+import sys
+import time
+
+from flask import current_app
+from invenio_app.factory import create_api
+from invenio_oaiserver.models import OAISet
+from invenio_oaiserver.percolator import _new_percolator
+from invenio_search import current_search
+from invenio_search import current_search_client as new
+from invenio_stats.bookmark import BookmarkAPI
+from opensearchpy import OpenSearch
+
+# Old Elasticsearch 7 cluster: listed in reindex.remote.allowlist of the new one.
+OLD_HOSTS = []
+
+REMOTE = {
+    "host": f"http://{OLD_HOSTS[0]}",
+    "socket_timeout": "5m",
+    "connect_timeout": "30s",
+}
+# Indices of invenio-stats, only in the search engine: one per month, created
+# from the templates of invenio-stats, but the bookmarks of the aggregations,
+# which have no template.
+STATS_PATTERNS = ["events-stats-*", "stats-file-download-*", "stats-record-view-*", "stats-bookmarks"]
+STATS_MAPPINGS = {"stats-bookmarks": BookmarkAPI.MAPPINGS}
+# Large records: the old cluster answers a batch in at most 100 MB.
+BATCH_SIZES = {"stats-stat-v1.0.0": 10}
+old = OpenSearch(hosts=OLD_HOSTS, timeout=60)
+
+
+def duration(seconds):
+    """Format a duration as h:mm:ss."""
+    minutes, seconds = divmod(int(seconds), 60)
+    return f"{minutes // 60}:{minutes % 60:02}:{seconds:02}"
+
+
+def reindex(source, dest, size=1000):
+    """Copy `source` (index or alias of the old cluster) into `dest` (new cluster)."""
+    if not old.indices.exists(index=source):
+        print(f"{source}: absent from the old cluster, skipped")
+        return
+    if not new.indices.exists(index=dest):
+        print(f"{dest}: absent from the new cluster, skipped")
+        return
+    start = time.monotonic()
+    # No replica and no refresh during the copy, restored afterwards.
+    settings = next(iter(new.indices.get_settings(index=dest, flat_settings=True).values()))["settings"]
+    replicas = settings.get("index.number_of_replicas", "1")
+    refresh = settings.get("index.refresh_interval")  # None: the default
+    new.indices.put_settings(index=dest, body={"index": {"number_of_replicas": 0, "refresh_interval": "-1"}})
+
+    task = new.reindex(
+        body={
+            "source": {"remote": REMOTE, "index": source, "size": size},
+            "dest": {"index": dest, "version_type": "external"},
+        },
+        wait_for_completion=False,
+    )["task"]
+    while not (status := new.tasks.get(task_id=task))["completed"]:
+        s = status["task"]["status"]
+        print(
+            f"\r{source}: {s['created'] + s['updated']}/{s['total']} ({duration(time.monotonic() - start)})",
+            end="",
+            flush=True,
+        )
+        time.sleep(10)
+
+    new.indices.put_settings(index=dest, body={"index": {"number_of_replicas": replicas, "refresh_interval": refresh}})
+    new.indices.refresh(index=dest)
+    errors = status.get("error") or status.get("response", {}).get("failures")
+    expected = old.count(index=source)["count"]
+    copied = new.count(index=dest)["count"]
+    flag = "OK" if copied == expected and not errors else "CHECK"
+    print(f"\r{flag} {source} -> {dest}: {copied}/{expected} in {duration(time.monotonic() - start)}")
+    if errors:
+        print("   ", str(errors)[:1000])
+
+
+def recreate(alias):
+    """Delete the index of `alias` in the new cluster and create it empty, with its aliases."""
+    new.indices.delete(index=list(new.indices.get_alias(index=alias)))
+    list(current_search.create(index_list=[alias]))
+
+
+def main(only):
+    """Copy the records and the statistics, then rebuild the OAI percolators."""
+    total_start = time.monotonic()
+
+    # 1. The records: one index per mapping, same alias on both clusters.
+    for alias in sorted(current_search.mappings):
+        if only and alias not in only:
+            continue
+        if only:
+            recreate(alias)
+        reindex(alias, alias, size=BATCH_SIZES.get(alias, 1000))
+
+    # 2. The statistics: same index names on both clusters.
+    for pattern in STATS_PATTERNS:
+        for name in sorted(i["index"] for i in old.cat.indices(index=pattern, format="json")):
+            if only and name not in only:
+                continue
+            if only and new.indices.exists(index=name):
+                new.indices.delete(index=name)
+            if not new.indices.exists(index=name):
+                new.indices.create(index=name, body=STATS_MAPPINGS.get(name))
+            reindex(name, name)
+    if only:
+        return
+
+    # 3. The percolators of the OAI sets (setSpec of the OAI-PMH headers):
+    #    rebuilt from the sets of the database, the index is created if needed.
+    #    A query on a field absent from the mapping is refused, with only a
+    #    warning: the percolator is checked afterwards.
+    percolators = f"{current_app.config['OAISERVER_RECORD_INDEX']}-percolators"
+    for oaiset in OAISet.query.order_by(OAISet.spec):
+        if not oaiset.search_pattern:
+            print(f"OAI set {oaiset.spec}: no search pattern, skipped")
+            continue
+        _new_percolator(spec=oaiset.spec, search_pattern=oaiset.search_pattern)
+        if new.exists(index=percolators, id=f"oaiset-{oaiset.spec}"):
+            print(f"OAI set {oaiset.spec}: percolator rebuilt")
+        else:
+            print(f"CHECK OAI set {oaiset.spec}: percolator refused ({oaiset.search_pattern})")
+
+    print(f"Total: {duration(time.monotonic() - total_start)}")
+
+
+with create_api().app_context():
+    main(sys.argv[1:])
+
+```
+
+And run:
+
+```bash
+# 3. Recréer les index avec les nouveaux mappings
+docker compose run --rm -T shell uv run invenio utils es-init --force
+
+# 4. Copier depuis la prod
+docker compose run --rm -T shell uv run python - < reindex_sonar.py
+```
 ## -> v1.13.0
 
 ### config
