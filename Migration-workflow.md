@@ -148,7 +148,14 @@ with create_api().app_context():
 
 And run:
 
+
+
 ```bash
+
+# if the index already exists:
+
+curl -s -XDELETE "http://<cluster-ip>:9200/*-v1.0.0-*,events-stats-*,stats-*"
+
 # 3. Recréer les index avec les nouveaux mappings
 docker compose run --rm -T shell uv run invenio utils es-init --force
 
